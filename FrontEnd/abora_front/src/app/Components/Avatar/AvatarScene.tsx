@@ -1,11 +1,12 @@
-import { Canvas, useThree } from '@react-three/fiber';
+import { Canvas } from '@react-three/fiber';
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { OrbitControls } from '@react-three/drei';
 import ModelController from './motion/ModelController';
+import { LipSyncSegment } from '@/app/types/interface';
 
 type AvatarSceneProps = {
   jsonFilename?: string;
   mp3Filename?: string;
+  segments?: LipSyncSegment[];
   ModelComponent: React.ForwardRefExoticComponent<any>;
   glbPath: string;
   currentAction?: string;
@@ -16,33 +17,14 @@ type AvatarSceneProps = {
 export default function AvatarScene({
   jsonFilename,
   mp3Filename,
+  segments,
   ModelComponent,
   glbPath,
   currentAction = 'breath',
   onAudioEnd,
 }: AvatarSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [cameraZoom, setCameraZoom] = useState(500);
   const [key, setKey] = useState(0);
-
-  useEffect(() => {
-    const resizeObserver = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const { width } = entry.contentRect;
-        setCameraZoom(width / 3.5);
-      }
-    });
-
-    if (containerRef.current) {
-      resizeObserver.observe(containerRef.current);
-    }
-
-    return () => {
-      if (containerRef.current) {
-        resizeObserver.unobserve(containerRef.current);
-      }
-    };
-  }, []);
 
   // WebGL Context Lost 처리
   useEffect(() => {
@@ -75,6 +57,7 @@ export default function AvatarScene({
         <div ref={containerRef} style={{ height: '60vh', width: '95%'}}>
             <Canvas
                 key={key}
+                dpr={[1, 1.5]}
                 orthographic
                 camera={{
                     zoom: 135,
@@ -83,7 +66,7 @@ export default function AvatarScene({
                     position: [0, 0, 45],
                 }}
                 gl={{ 
-                    preserveDrawingBuffer: true,
+                    preserveDrawingBuffer: false,
                     antialias: true,
                     powerPreference: 'high-performance'
                 }}
@@ -109,6 +92,7 @@ export default function AvatarScene({
                         glbPath={glbPath}
                         jsonFilename={jsonFilename}
                         mp3Filename={mp3Filename}
+                        segments={segments}
                         currentAction={currentAction}
                         onAudioEnd={onAudioEnd}
                     />
