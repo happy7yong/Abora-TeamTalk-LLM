@@ -7,9 +7,16 @@ export interface Message {
     timestamp: string;
 }
 
+export interface LipSyncSegment {
+    text: string;
+    start: number;
+    end: number;
+}
+
 export interface LipSyncData{
     json: string;
     mp3: string;
+    segments: LipSyncSegment[];
 }
 
 

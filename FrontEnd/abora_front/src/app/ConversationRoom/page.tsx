@@ -72,7 +72,7 @@ function ConversationContent() {
   const renderAvatar = (
     agent: Role,
     currentAction: string,
-    lipSync: { json: string; mp3: string } | null,
+    lipSync: LipSyncData | null,
     onAudioEnd: () => void
   ) => {
     const roleData = RoleConfig[agent];
@@ -85,6 +85,7 @@ function ConversationContent() {
         currentAction={currentAction}
         jsonFilename={lipSync?.json}
         mp3Filename={lipSync?.mp3}
+        segments={lipSync?.segments}
         onAudioEnd={onAudioEnd}
       />
     );
@@ -111,7 +112,6 @@ function ConversationContent() {
     setIsSpeakingB,
     setLipSyncA,
     setLipSyncB,
-    setCurrentIndex, // 추가
   });
 
   // 메시지가 추가될 때마다 스크롤을 가장 하단으로 이동
